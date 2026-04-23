@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>实验六：WebGIS应用（无密钥·无报错版）</title>
+    <!-- ArcGIS 5.0 CSS -->
+    <link rel="stylesheet" href="https://js.arcgis.com/5.0/esri/themes/light/main.css">
+    <style>
+        *{
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei",sans-serif;
+        }
+        html,body{
+            width: 100%;
+            height: 100%;
+        }
+
+        /* 1.页眉区域 */
+        .header{
+            height: 60px;
+            background: #2067b0;
+            color: #fff;
+            text-align: center;
+            line-height: 60px;
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        /* 主体容器 */
+        .main{
+            width: 100%;
+            height: calc(100% - 60px);
+            display: flex;
+        }
+
+        /* 2.底图库侧边区域 */
+        .basemap-panel{
+            width: 220px;
+            background: #f5f5f5;
+            padding:15px;
+            border-right:1px solid #ccc;
+        }
+        .basemap-panel h3{
+            margin-bottom:15px;
+        }
+
+        /* 3.地图主区域 */
+        #mapView{
+            flex: 1;
+        }
+    </style>
+</head>
+<body>
+    <!-- 页眉 -->
+    <div class="header">实验六：基于ArcGIS JS 5.0 WebGIS应用</div>
+
+    <!-- 主体 -->
+    <div class="main">
+        <div class="basemap-panel">
+            <h3>底图切换</h3>
+            <div id="basemapGallery"></div>
+        </div>
+        <div id="mapView"></div>
+    </div>
+
+    <!-- 改用官方ESM模块引入，彻底消灭require报错 -->
+    <script type="module">
+        // 直接ES模块导入，不需要require
+        import Map from "https://js.arcgis.com/5.0/@arcgis/core/Map.js";
+        import MapView from "https://js.arcgis.com/5.0/@arcgis/core/views/MapView.js";
+        import FeatureLayer from "https://js.arcgis.com/5.0/@arcgis/core/layers/FeatureLayer.js";
+        import ScaleBar from "https://js.arcgis.com/5.0/@arcgis/core/widgets/ScaleBar.js";
+        import Legend from "https://js.arcgis.com/5.0/@arcgis/core/widgets/Legend.js";
+        import Search from "https://js.arcgis.com/5.0/@arcgis/core/widgets/Search.js";
+        import LayerList from "https://js.arcgis.com/5.0/@arcgis/core/widgets/LayerList.js";
+        import BasemapGallery from "https://js.arcgis.com/5.0/@arcgis/core/widgets/BasemapGallery.js";
+
+        // 1.创建地图（官方免费公开底图，无需API Key）
+        const map = new Map({
+            basemap: "osm-standard"
+        });
+
+        // 2.创建地图视图
+        const view = new MapView({
+            container: "mapView",
+            map: map,
+            center: [119.3,26.1], // 福建农林大学附近坐标
+            zoom:11
+        });
+
+        // 3.加载ArcGIS Online公开专题图层（无需密钥）
+        const cityLayer = new FeatureLayer({
+            url:"https://services.arcgis.com/P3ePLMYs2RVChkJx/arcgis/rest/services/World_Cities/FeatureServer/0",
+            title:"全球城市点位图层"
+        });
+        map.add(cityLayer);
+
+        // 4.添加全部必选微件
+        // 比例尺
+        view.ui.add(new ScaleBar({view:view}),"bottom-left");
+        // 图例
+        view.ui.add(new Legend({view:view}),"bottom-right");
+        // 搜索框
+        view.ui.add(new Search({view:view}),"top-right");
+        // 图层列表控制
+        view.ui.add(new LayerList({view:view}),"top-left");
+
+        // 5.侧边底图库
+        const gallery = new BasemapGallery({
+            view:view,
+            container:"basemapGallery"
+        });
+
+    </script>
+</body>
+</html>
